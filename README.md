@@ -37,3 +37,6 @@ API 配置是可选的。内置图片生成能力、本地切图和 PPT 重组�
 ## 许可
 
 MIT，详见 [LICENSE](LICENSE)。
+
+
+字体还原升级已加入字体扫描、字形分析和导出后渲染检查，详见 [流程说明](references/typography.md)。

@@ -30,3 +30,6 @@ API configuration is optional. Built-in image-generation tools and local PPT ass
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+
+Typography reconstruction now includes installed-font matching and post-export rendering checks. See the [workflow](references/typography.md).

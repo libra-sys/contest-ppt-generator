@@ -26,7 +26,7 @@ English: [README.en.md](README.en.md)
 
 ## 安装与配套使用
 
-将 `SKILL.md`、`config.example.json` 和 `references/` 复制到 agent 的 `contest-ppt-generator/` 技能目录。与姊妹 Skill 并排安装时，可使用配套拆分协议：
+将 `SKILL.md`、`config.example.json` 、`scripts/` 和 `references/` 复制到 agent 的 `contest-ppt-generator/` 技能目录。与姊妹 Skill 并排安装时，可使用配套拆分协议：
 
 [asset-slicer](https://github.com/libra-sys/asset-slicer)
 
@@ -40,3 +40,7 @@ MIT，详见 [LICENSE](LICENSE)。
 
 
 字体还原升级已加入字体扫描、字形分析和导出后渲染检查，详见 [流程说明](references/typography.md)。
+
+## 整页视觉阶段检查
+
+新PPT先分析参考，再生成本项目每页完整视觉稿，再匹配字体、拆层与原生重组。概念配图不算整页稿，免确认不等于免出稿。执行说明见 [整页工作流](references/full-slide-workflow.md)。配套安装须保留完整 scripts 和 references 目录。

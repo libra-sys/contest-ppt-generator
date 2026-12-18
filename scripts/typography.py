@@ -16,7 +16,29 @@ def gradient(p,colors):
  g=E.Element(A+'gradFill');p.replace(old,g);l=add(g,'gsLst')
  for j,c in enumerate(colors):color(add(l,'gs',pos=str(round(100000*j/(len(colors)-1)))),c)
  add(g,'lin',ang='5400000',scaled='0')
+
+def validate_shape(h):
+ """Reject unsupported shapes rather than flatten their typography silently."""
+ if E.QName(h).localname!='sp':
+  raise ValueError('Only flat text shapes are supported; groups/tables require source-level editing')
+ tr=h.find('./{*}spPr/'+A+'xfrm')
+ if tr is None or tr.find(A+'off') is None or tr.find(A+'ext') is None:
+  raise ValueError('Inherited geometry is unsupported')
+ if any(int(tr.get(k,'0')) for k in ['rot','flipH','flipV']):
+  raise ValueError('Rotated/flipped text requires source-level editing')
+ body=h.find('./{*}txBody/'+A+'bodyPr')
+ if body is None or body.get('vert','horz')!='horz' or int(body.get('rot','0')):
+  raise ValueError('Only horizontal text is supported')
+ signatures=[]
+ for run in h.findall('.//'+A+'r')+h.findall('.//'+A+'fld'):
+  if run.find(A+'t') is None:continue
+  props=run.find(A+'rPr')
+  if props is None:raise ValueError('Inherited run styles require source-level editing')
+  signatures.append(E.tostring(props,method='c14n'))
+ if len(set(signatures))>1:
+  raise ValueError('Mixed run styles: edit per run in the source generator')
 def apply(h,style,style_pad=0):
+ validate_shape(h)
  ea,latin,size,b,i,spacing,dx,dy,paint=style
  off=h.find('.//'+A+'off')
  for key,d in zip('xy',[dx,dy]):off.set(key,str(int(off.get(key))+round(d*9525)))
@@ -35,7 +57,8 @@ def apply(h,style,style_pad=0):
    else:r.find(A+'solidFill')[0].set('val',paint)
 def build(src,dst,styles,decor):
  if src.resolve()==dst.resolve():raise ValueError(src)
- with ZipFile(src) as z,ZipFile(dst,'x') as out:
+ pending=[]
+ with ZipFile(src) as z:
   for item in z.infolist():
    data=z.read(item)
    if re.fullmatch(r'ppt/slides/slide\d+.xml',item.filename):
@@ -45,4 +68,7 @@ def build(src,dst,styles,decor):
      if h.find('.//'+A+'t') is not None:apply(h,*styles(item.filename,name,''.join(h.itertext())))
      else:decor(h,name)
     data=E.tostring(root,encoding='UTF-8',xml_declaration=True,standalone=True)
-   out.writestr(item,data)
+   pending.append((item,data))
+ # Validate the whole plan before creating an output file.
+ with ZipFile(dst,'x') as out:
+  for item,data in pending:out.writestr(item,data)
